@@ -59,7 +59,8 @@ def main():
                      if k + 1 < len(face.y_vec) else track + face.y_space / 2)
             shown = np.ma.masked_invalid(values[:, None])
             cmap = matplotlib.colormaps["Spectral"].copy()
-            x_edges = (np.array([left, right]) - midpoint) / 1000
+            # Mirror the opposite face while keeping the axis increasing left to right.
+            x_edges = (midpoint - np.array([left, right])) / 1000
             ax.pcolormesh(x_edges, depth_edges, shown,
                           cmap=cmap, norm=norm, shading="flat", rasterized=True)
         ax.set_box_aspect(1)
