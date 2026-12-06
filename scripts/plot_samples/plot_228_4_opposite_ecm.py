@@ -37,8 +37,8 @@ def main():
                         bottom=0.26, wspace=0.28)
     depth_min = min(f.depth_s.min() for f in data)
     depth_max = max(f.depth_s.max() for f in data)
-    width = max(f.y_right for f in data)
     for ax, face in zip(axes, data):
+        midpoint = (face.y_left + face.y_right) / 2
         conductance = conductance_ns(face.meas_s, face.ACorDC)
         good = np.isfinite(conductance)
         lo, hi = np.percentile(conductance[good], [10, 90])
@@ -59,12 +59,14 @@ def main():
                      if k + 1 < len(face.y_vec) else track + face.y_space / 2)
             shown = np.ma.masked_invalid(values[:, None])
             cmap = matplotlib.colormaps["Spectral"].copy()
-            ax.pcolormesh([left, right], depth_edges, shown,
+            x_edges = (np.array([left, right]) - midpoint) / 1000
+            ax.pcolormesh(x_edges, depth_edges, shown,
                           cmap=cmap, norm=norm, shading="flat", rasterized=True)
         ax.set_box_aspect(1)
-        ax.set_xlim(width + 5, -5)
+        ax.set_xlim(-0.12, 0.12)
+        ax.set_xticks(np.linspace(-0.12, 0.12, 5))
         ax.set_ylim(depth_max + 0.003, depth_min - 0.003)
-        ax.set_xlabel("Distance from 0 line (mm)")
+        ax.set_xlabel("Distance across core (m)")
         ax.set_ylabel("Depth (m)")
         ax.ticklabel_format(axis="y", style="plain", useOffset=False)
         ax.set_title(face.ACorDC, weight="bold", pad=12)
